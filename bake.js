@@ -80,11 +80,11 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h
         const s = Math.sin(v.phase), amp = id === 'hin-ngok' ? 0.2 : 0.46; U.legs?.forEach((L, i) => { L.rotation.x = (i ? -s : s) * amp * v.walk; });
         let k = 0; if (v.atk >= 0) { v.atk += dt / 0.42; k = v.atk < 0.35 ? -v.atk / 0.35 * 0.5 : Math.sin((v.atk - 0.35) / 0.65 * Math.PI); if (v.atk >= 1) v.atk = -1; }
         const side = v.side || 1, b = U.body; if (b) { b.rotation.y += -s * 0.1 * v.walk + k * 0.7 * side * (U.twist || 1) * (v.punch === false ? 0.15 : 1); b.rotation.x += k * (v.punch === false ? -0.08 : 0.22) - wind * 0.25; }
-        U.arms?.forEach((a, i) => { const rt = U.four ? i % 2 : i, mine = (rt ? 1 : -1) === side ? 1 - (U.m || 0) : 0.15 * (1 - (U.m || 0)); a.rotation.x += (rt ? s : -s) * 0.3 * v.walk - k * (a.userData.k ?? 1.35) * mine - wind * 0.9; });
+        U.arms?.forEach((a, i) => { const rt = U.four ? i % 2 : i, up = U.fly ? 1 : 1 - (U.m || 0), mine = ((rt ? 1 : -1) === side ? 1 : 0.15) * up; a.rotation.x += (rt ? s : -s) * 0.3 * v.walk - k * (a.userData.k ?? 1.35) * mine - wind * 0.9; });
         v.hit = Math.max(0, v.hit - dt * 5); g.position.y = Math.abs(Math.cos(v.phase)) * 0.28 * v.walk; g.position.z = (b ? 0.8 : 2.4) * k - wind * 0.8 - v.hit * 0.5;
         g.rotation.z = s * 0.025 * v.walk; g.rotation.x = (b ? 0 : k * 0.3 - wind * 0.2) - v.hit * 0.09;
         // ร่างจรวด: เอนทั้งตัวไปข้างหน้าแล้วลอยขึ้น
-        if (U.morph && U.m > 0) { const e = U.m * U.m * (3 - 2 * U.m); g.rotation.x += e * 1.52; g.position.y += e * (15 + Math.sin(v.t * 2) * 0.3); g.position.z -= e * 6; }
+        if (U.morph && U.m > 0) { const e = U.m * U.m * (3 - 2 * U.m); if (U.fly) { g.rotation.x += e * 0.42; g.position.y += e * (8 + Math.sin(v.t * 2) * 0.4); g.position.z -= e * 3; } else { g.rotation.x += e * 1.52; g.position.y += e * (15 + Math.sin(v.t * 2) * 0.3); g.position.z -= e * 6; } }
       } };
     v.reset(); return v;
   }

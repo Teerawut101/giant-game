@@ -22,7 +22,7 @@ const makeShow = (S, W, audio) => {
 
   // แปรแถว 4 แบบ คืนตำแหน่ง [x, z] ของตัวที่ i
   const FORM = [
-    (i, n) => { const r = i < 1 ? 0 : i < 5 ? 1 : 2, k = r === 0 ? 0 : r === 1 ? i - 1 - 1.5 : i - 5 - (n - 6) / 2; return [k * (r === 1 ? 10 : 8.4), 12 - r * 11]; },
+    i => { const r = i < 1 ? 0 : 1 + Math.floor((i - 1) / 4), k = r ? (i - 1) % 4 - 1.5 : 0; return [k * 10.5 + (r === 2 ? 4 : 0), 14 - r * 9.5]; },
     (i, n, t) => { if (!i) return [0, 0]; const a = (i - 1) / (n - 1) * TAU + t * 0.12; return [sin(a) * 18, Math.cos(a) * 18]; },
     i => { const k = Math.ceil(i / 2) * (i % 2 ? -1 : 1); return [k * 5.6, 14 - Math.abs(k) * 5.6]; },
     (i, n) => { if (!i) return [0, 9]; const a = ((i - 1) / (n - 2) - 0.5) * 2.9; return [sin(a) * 19, 6 - Math.cos(a) * 15]; },
