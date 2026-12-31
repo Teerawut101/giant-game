@@ -1,5 +1,5 @@
 // เลขรุ่นของไฟล์ชุดนี้ ทุกครั้งที่แก้เกมให้เพิ่มเลขทั้งที่นี่และใน version.json
-const VERSION = '10';
+const VERSION = '11';
 document.getElementById('ver').textContent = 'รุ่น ' + VERSION;
 // ถ้าบนเว็บมีรุ่นใหม่กว่า โหลดหน้าใหม่เองตอนอยู่หน้าเมนู ไม่ขัดจังหวะคนที่กำลังเล่น
 let newer = '';

@@ -445,13 +445,62 @@ normal=normalize(abs(dt)*normal-sign(dt)*(dFdx(gH)*r1+dFdy(gH)*r2));}`;
       const m = grp(a, s * 1.12, 0.1, -0.1); slab(m, D, 0.5, 0.6, 0.6, -s * 0.25, 0, 0); cyl(m, R, 0.27, 0.27, 2.4, 0, 0, 0, 0, 0, 0, 12); cyl(m, R, 0.2, 0.27, 0.3, 0, 1.35, 0, 0, 0, 0, 12); put(m, new T.ConeGeometry(0.2, 0.6, 12), R, 0, 1.8, 0); cyl(m, D, 0.29, 0.29, 0.1, 0, 0.8, 0, 0, 0, 0, 12); for (let i = 0; i < 4; i++) { const k = grp(m, 0, -1.0, 0, 0, i * 1.571 + 0.785); plate(k, R, 0.42, 0.85, 0.09, 0.35, 1, 0.38, 0, 0, 0, 0, 0, 0.03); }
       const f = joint(a, 0, -1.75, 0, -0.75); fores.push(f); cyl(f, D, 0.36, 0.36, 0.85, 0, 0, 0, 0, 0, Math.PI / 2, 12); plate(f, A, 0.85, 1.5, 0.95, 0.85, 0.85, 0, -0.95, 0); plate(f, F, 0.14, 1.3, 0.8, 1, 0.5, s * 0.5, -0.85, -0.2, 0, 0, 0, 0.04); fist(f, D, S, 0.7, s, 0, -1.95, 0); both(k => { cyl(f, W, 0.13, 0.13, 1.7, k * 0.2, -1.5, 0.62, 0, 0, 0, 10); cyl(f, D, 0.17, 0.17, 0.3, k * 0.2, -2.35, 0.62, 0, 0, 0, 10); }); slab(f, D, 0.75, 0.7, 0.4, 0, -0.9, 0.55);
     });
+    // แขนล่างคู่ที่เอว ปลายเป็นก้ามคีบ ร่างจรวดพับแนบลำตัว
+    const low = [], lowf = []; both(s => { const a = joint(b, s * 1.25, 1.15, 0.2); low.push(a); ball(a, D, 0.46, 0, 0, 0); cyl(a, S, 0.24, 0.22, 1.4, 0, -0.75, 0, 0, 0, 0, 10); plate(a, F, 0.68, 0.9, 0.74, 0.85, 0.85, 0, -0.7, 0); const f = joint(a, 0, -1.5, 0); lowf.push(f); cyl(f, D, 0.3, 0.3, 0.72, 0, 0, 0, 0, 0, Math.PI / 2, 12); plate(f, A, 0.68, 1.2, 0.76, 0.85, 0.85, 0, -0.75, 0); plate(f, R, 0.74, 0.22, 0.82, 1, 1, 0, -1.3, 0); both(k => { slab(f, W, 0.2, 0.75, 0.42, k * 0.32, -1.65, 0, 0, 0, k * 0.4, 0.05); slab(f, Y, 0.2, 0.7, 0.42, k * 0.32, -2.2, 0, 0, 0, -k * 0.35, 0.05); }); });
     const flame = grp(g, 0, 0.1, -0.2); both(s => { const q = grp(flame, s * 1.2, 0, 0); [['#ff7a24', 0.55, 0.75, 4.2], ['#fff0b8', 0.9, 0.4, 2.6]].forEach(([c, o, r, h]) => put(q, new T.ConeGeometry(r, h, 12, 1, true), mat(c, { a: o, glow: 3, two: true }), 0, -h / 2, 0, Math.PI)); });
-    U.m = 0; U.morph = true; Object.assign(U, { body: b, arms });
+    low.forEach(a => { a.userData.k = 0.8; }); U.m = 0; U.morph = U.four = true; Object.assign(U, { body: b, arms: [...arms, ...low] });
     return done(g, t => {
       const m = U.m, open = 1 - sm(m, 0.45, 1), k = sm(m, 0, 0.6), L = U.legs;
       petals.forEach(([q, s]) => { q.rotation.z = -s * open * (0.95 + Math.sin(t * 1.3) * 0.02); }); gun.rotation.x = mix(1.5, 0, k); gun.position.x = mix(-1.2, 0, k); gun.position.z = mix(-1.0, -1.65, k); gun.position.y = mix(3.75, 2.2, k);
-      arms.forEach((a, i) => { const s = i ? 1 : -1; a.rotation.x = Math.sin(t * 1.4 + i * Math.PI) * 0.06 * (1 - m); a.rotation.z = s * mix(0.14, 0.03, k); }); fores.forEach(f => { f.rotation.x = mix(-0.75, 0, k); }); L.forEach((l, i) => { l.position.x = (i ? -1 : 1) * 0.22 * k; });
+      arms.forEach((a, i) => { const s = i ? 1 : -1; a.rotation.x = Math.sin(t * 1.4 + i * Math.PI) * 0.06 * (1 - m); a.rotation.z = s * mix(1.02, 0.03, k); }); fores.forEach((f, i) => { f.rotation.x = mix(-0.95, 0, k); f.rotation.z = (i ? 1 : -1) * mix(0.1, 0, k); }); low.forEach((a, i) => { const s = i ? 1 : -1; a.rotation.z = s * mix(0.8 + Math.sin(t * 1.2 + i * 2) * 0.05, 0.06, k); a.rotation.x = Math.sin(t * 1.4 + i * 2) * 0.08 * (1 - m); a.position.x = s * mix(1.25, 1.1, k); }); lowf.forEach((f, i) => { f.rotation.x = mix(-0.4, 0, k); f.rotation.z = (i ? -1 : 1) * mix(0.6, 0, k); }); L.forEach((l, i) => { l.position.x = (i ? -1 : 1) * 0.22 * k; });
       b.position.y = 5.8 + Math.sin(t * 1.5) * 0.06 * (1 - m); hd.rotation.y = Math.sin(t * 0.6) * 0.3 * (1 - m); flame.visible = m > 0.6; flame.scale.set(1, 0.8 + Math.sin(t * 47) * 0.15 + Math.sin(t * 31) * 0.1, 1);
+    });
+  }
+
+  // แผ่นตัวต่อปลายบาก: ends 1 = บากปลายบน, 2 = บากปลายล่าง, 3 = ทั้งสอง
+  const fork = (p, m, w, h, d, ends, ...a) => {
+    const x = w / 2, y = h / 2, n = w * 0.16, k = Math.min(h * 0.24, w * 0.55), s = new T.Shape();
+    s.moveTo(-x, -y); if (ends & 2) { s.lineTo(-n, -y); s.lineTo(-n, -y + k); s.lineTo(n, -y + k); s.lineTo(n, -y); } s.lineTo(x, -y); s.lineTo(x, y);
+    if (ends & 1) { s.lineTo(n, y); s.lineTo(n, y - k); s.lineTo(-n, y - k); s.lineTo(-n, y); } s.lineTo(-x, y); s.closePath();
+    const g = new T.ExtrudeGeometry(s, { depth: d - 0.12, bevelSize: 0.05, bevelThickness: 0.06, bevelSegments: 1 }); g.translate(0, 0, -d / 2 + 0.06); return put(p, g, m, ...a);
+  };
+  // ข้อต่อหักมุม: ท่อนแบนต่อกันตามจุด
+  const link = (p, m, pts, w, d) => { for (let i = 1; i < pts.length; i++) { const v = pts[i].clone().sub(pts[i - 1]), o = slab(p, m, w, v.length() + w * 0.55, d, 0, 0, 0, 0, 0, 0, 0.07); o.position.copy(pts[i - 1]).addScaledVector(v, 0.5); o.quaternion.setFromUnitVectors(V(0, 1, 0), v.normalize()); } };
+
+  function sikon() { // สี่กร: หุ่นตัวต่อ 4 แขน สีและชิ้นส่วนมาจากโมเดลที่เจ้าของเกมต่อเอง
+    const g = new T.Group(), c = (x, o = {}) => mat(x, { m: 0.2, r: 0.42, ...o }), G = c('#0c8f3a'), R = c('#c21a20'), Y = c('#f2b81a'), K = c('#1a202b'), W = c('#c4cac6'), O = mat('#ff3d08', { glow: 0.75 }), P = mat('#18a4ff', { glow: 1.3 }), E = mat('#ffe27a', { glow: 2.6 }), S = STEEL(), D = DARK();
+    both(s => {
+      const q = limb(g, 5.5), a = s < 0; ball(q, D, 0.6, s * 0.75, 5.5, 0);
+      link(q, a ? R : G, [V(s * 0.75, 5.5, 0), V(s * 1.45, 5.0, 0), V(s * 1.6, 4.1, 0)], 0.85, 0.9);
+      fork(q, a ? Y : R, 1.25, 1.9, 0.95, 3, s * 1.6, 3.65, 0); cyl(q, D, 0.46, 0.46, 1.45, s * 1.6, 2.75, 0, 0, 0, Math.PI / 2, 12);
+      fork(q, a ? Y : K, 1.4, 2.1, 0.5, 3, s * 1.6, 1.75, 0.42); fork(q, a ? K : R, 1.3, 2.1, 0.45, 3, s * 1.6, 1.7, -0.45); slab(q, D, 0.75, 1.7, 0.6, s * 1.6, 1.7, 0);
+      link(q, a ? R : Y, [V(s * 1.6, 3.5, 0.68), V(s * 1.6, 2.1, 0.86)], 0.42, 0.34); ball(q, S, 0.42, s * 1.6, 0.75, 0);
+      fork(q, a ? R : Y, 1.4, 2.5, 0.55, 1, s * 1.65, 0.32, 0.55, Math.PI / 2);
+    });
+    const b = grp(g, 0, 5.7, 0); // ลำตัวผอมสูง แผ่นขาวซ้อนเขียว มีสันเหลืองกลางอก
+    fork(b, W, 1.55, 2.1, 0.8, 2, 0, 0.35, 0.1); slab(b, G, 1.75, 1.0, 0.8, 0, 1.35, -0.25); cyl(b, D, 0.6, 0.6, 0.9, 0, 1.2, -0.05, 0, 0, 0, 12);
+    plate(b, K, 1.9, 2.0, 1.2, 1.2, 1.1, 0, 2.55, -0.3); fork(b, W, 1.7, 2.6, 0.7, 3, 0, 2.65, 0.45); slab(b, G, 2.0, 2.4, 0.5, 0, 2.6, -1.0); vents(b, D, 1.2, 5, 0, 2.6, -1.28, 0.3);
+    link(b, Y, [V(0, 0.5, 0.72), V(0, 2.4, 1.0)], 0.5, 0.4); both(s => { cyl(b, S, 0.13, 0.13, 0.12, s * 0.55, 3.0, 0.84, Math.PI / 2, 0, 0, 6); box(b, P, 0.12, 0.7, 0.08, s * 0.55, 2.2, 0.83); });
+    const hd = grp(b, 0, 4.05, 0); cyl(hd, D, 0.42, 0.5, 0.5, 0, 0, 0, 0, 0, 0, 10); fork(hd, Y, 1.35, 1.9, 0.95, 1, 0, 1.05, 0); link(hd, mat('#ff9d12', { m: 0.2, r: 0.4 }), [V(0, 1.35, 0.6), V(0, 0.1, 0.72)], 0.36, 0.34); both(s => { slab(hd, K, 0.42, 0.34, 0.2, s * 0.4, 0.95, 0.5, 0, 0, 0, 0.05); box(hd, E, 0.3, 0.14, 0.1, s * 0.4, 0.95, 0.62); });
+    const arms = [], along = (p, at, d) => { const q = grp(p, at.x, at.y, at.z); q.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); return q; };
+    both(s => { const a = grp(b, s * 1.35, 3.3, 0); arms.push(a); ball(a, D, 0.62, 0, 0, 0); link(a, G, [V(0, 0, 0), V(s * 1.0, 0.65, 0), V(s * 2.0, 0.5, 0.15)], 0.9, 0.95); ball(a, D, 0.55, s * 2.1, 0.5, 0.2); });
+    // แขนบนขวา: ดาบไฟ
+    const sw = along(arms[0], V(-2.15, 0.5, 0.25), V(-0.62, 0.62, 0.45)); fork(sw, K, 1.1, 1.9, 0.75, 3, 0, 0.6, 0); slab(sw, S, 1.7, 0.3, 0.9, 0, 1.55, 0); fork(sw, O, 0.8, 5.2, 0.34, 1, 0, 4.1, 0);
+    for (let i = 0; i < 8; i++) cyl(sw, E, 0.12, 0.12, 0.42, 0, 2.0 + i * 0.5, 0, Math.PI / 2, 0, 0, 10);
+    const fire = []; for (let i = 0; i < 7; i++) { const q = grp(sw, 0, 1.9 + i * 0.7, 0); fire.push(q); [['#ff4a08', 0.2, 0.72, 1.7]].forEach(([k, o, r, h]) => put(q, new T.ConeGeometry(r, h, 9, 1, true), mat(k, { a: o, glow: 1.3, two: true }), 0, h * 0.35, 0)); }
+    // แขนบนซ้าย: ปืนใหญ่พลาสม่า แฉกแดงบนล่าง ปลายเป็นกลีบแดงเขียว
+    const gun = along(arms[1], V(2.15, 0.45, 0.3), V(0.12, -0.32, 0.95)); fork(gun, Y, 1.5, 1.7, 0.8, 3, 0, 0.5, 0); cyl(gun, K, 0.5, 0.58, 1.9, 0, 1.9, 0, 0, 0, 0, 14); [1.3, 1.9, 2.5].forEach(y => ring(gun, P, 0.56, 0.06, 0, y, 0, Math.PI / 2));
+    both(k => { link(gun, R, [V(k * 0.5, 0.9, 0), V(k * 1.25, 1.9, 0), V(k * 1.1, 3.1, 0)], 0.42, 0.7); link(gun, k > 0 ? G : R, [V(0, 2.5, k * 0.45), V(0, 3.3, k * 0.95), V(0, 4.3, k * 0.75)], 0.34, 0.3); });
+    [[0, 1], [0, -1]].forEach(([, k]) => { slab(gun, k > 0 ? G : R, 1.15, 1.0, 0.24, 0, 3.3, k * 0.9, 0, 0, 0, 0.06); slab(gun, k > 0 ? G : R, 1.0, 0.9, 0.22, 0, 4.0, k * 0.78, -k * 0.2, 0, 0, 0.06); });
+    const orb = grp(gun, 0, 3.7, 0); orb.userData.dyn = true; ball(orb, P, 0.48, 0, 0, 0); ball(orb, mat('#7feaff', { a: 0.28, glow: 2 }), 0.82, 0, 0, 0);
+    // แขนล่างคู่: ก้ามหักมุมสองนิ้ว
+    const low = []; both(s => { const a = grp(b, s * 0.95, 1.75, 0.15), l = s < 0; low.push(a); arms.push(a); ball(a, D, 0.46, 0, 0, 0); link(a, l ? G : R, [V(0, 0, 0), V(s * 1.15, 0.15, 0.1), V(s * 1.9, -0.75, 0.3)], 0.62, 0.7);
+      const f = along(a, V(s * 1.9, -0.75, 0.35), V(s * 0.35, -0.75, 0.6)); ball(f, D, 0.42, 0, 0, 0); fork(f, l ? K : W, 1.05, 2.0, 0.6, 3, 0, 0.75, 0); link(f, l ? K : G, [V(0, -0.5, -0.45), V(0, 0.9, -0.45)], 0.42, 0.34);
+      link(f, l ? W : G, [V(s * 0.45, 1.0, 0), V(s * 1.15, 1.75, 0), V(s * 0.55, 2.6, 0)], 0.32, 0.5); link(f, l ? Y : G, [V(-s * 0.4, 1.4, 0), V(-s * 0.95, 2.0, 0), V(-s * 0.3, 2.8, 0)], 0.32, 0.5); });
+    arms[0].userData.k = -1.5; arms[1].userData.k = 0.35; Object.assign(g.userData, { body: b, arms, four: true, twist: -1 });
+    return done(g, t => {
+      b.position.y = 5.7 + Math.sin(t * 1.3) * 0.06; hd.rotation.y = Math.sin(t * 0.55) * 0.35; low.forEach((a, i) => { a.rotation.x = Math.sin(t * 1.3 + i * 2) * 0.1; a.rotation.z = Math.sin(t * 0.9 + i) * 0.05; });
+      fire.forEach((q, i) => { q.scale.set(1 + Math.sin(t * 17 + i * 2) * 0.16, 1 + Math.sin(t * 23 + i * 1.7) * 0.3, 1 + Math.cos(t * 19 + i) * 0.16); q.rotation.y = t * 3 + i; }); orb.scale.setScalar(1 + Math.sin(t * 6) * 0.12);
     });
   }
 
@@ -463,7 +512,8 @@ normal=normalize(abs(dt)*normal-sign(dt)*(dFdx(gH)*r1+dFdy(gH)*r2));}`;
     { id: 'panchan', side: 'robot', name: 'ปั้นจั่น', from: 'หุ่นเครนนักล่า', h: 96, stat: [8, 5, 4], sky: '#252a24', glow: '#f2c037', move: 'ลูกตุ้มถล่ม', text: 'สูงที่สุดในทีม แขนบูมคว้าศัตรูจากระยะไกล แล้วฟาดด้วยลูกตุ้มหนาม แต่ขาโครงถักเปราะ', build: panchan },
     { id: 'sai-chon', side: 'robot', name: 'สายชล', from: 'หุ่นเรือหางยาว', h: 82, stat: [6, 9, 4], sky: '#152c2c', glow: '#5fe0c4', move: 'ลำแสงกระดูกงู', text: 'เร็วที่สุดในทีมหุ่น ฟันด้วยใบพายคมสองมือติดกัน ฟาดซ้ำด้วยหางใบพัด แล้วเปิดกาบเรือที่อกยิงลำแสงปิดท้าย', build: saichon },
     { id: 'thawarabal', side: 'robot', name: 'ทวารบาล', from: 'หุ่นประตูเมืองโบราณ', h: 92, stat: [9, 3, 9], sky: '#26262b', glow: '#e8bd55', move: 'กระบองทลายกำแพง', text: 'ประตูเมืองเก่าที่ลุกขึ้นยืนเฝ้าเมือง เกราะหินซ้อนหลายชั้น ฟาดกระบองแปดเหลี่ยมหนักจนพื้นยุบ', build: thawan },
-    { id: 'dindin', side: 'robot', name: 'ดินดิน', from: 'หุ่นแปลงร่างจรวด', h: 86, stat: [6, 7, 5], sky: '#23291d', glow: '#ff8a3a', move: 'จรวดแดงคู่', text: 'ร่างจรวดบินยิงลงมาจากข้างบน ร่างหุ่นยิงปืนใหญ่และต่อยระยะใกล้', build: dindin },
+    { id: 'dindin', side: 'robot', name: 'ดินดิน', from: 'หุ่นแปลงร่างจรวด', h: 86, stat: [6, 7, 5], sky: '#23291d', glow: '#ff8a3a', move: 'จรวดแดงคู่', text: 'ร่างจรวดบินยิงลงมาจากข้างบน ร่างหุ่น 4 แขนยิงปืนใหญ่และต่อยระยะใกล้', build: dindin },
+    { id: 'si-kon', side: 'robot', name: 'สี่กร', from: 'หุ่นตัวต่อ 4 แขน', h: 88, stat: [8, 6, 5], sky: '#1c2630', glow: '#58dcff', move: 'ปืนใหญ่พลาสม่า', text: 'แขนหนึ่งยิงปืนใหญ่พลาสม่า อีกแขนฟันด้วยดาบไฟ และมีก้ามคู่ล่างไว้คีบศัตรู', build: sikon },
     { id: 'hin-ngok', side: 'monster', name: 'หินงอก', from: 'อสูรถ้ำหลังผลึก', h: 72, stat: [8, 3, 10], sky: '#2c241b', glow: '#f0a03c', move: 'ผลึกแทงดิน', text: 'หลับอยู่ใต้ภูเขามานับพันปี ผลึกบนหลังแตกคมและงอกใหม่ได้ทุกครั้งที่ถูกทุบ', build: hinngok },
     { id: 'kab-phrai', side: 'monster', name: 'กาบพราย', from: 'ซากไม้ผีสิง', h: 84, stat: [6, 4, 6], sky: '#1c261c', glow: '#b4ee62', move: 'สปอร์กลืนเมือง', text: 'ซากต้นไม้ที่เชื้อราเข้าครอง ปล่อยสปอร์จากซี่โครงกลวง และฉีกเหล็กด้วยเล็บราก', build: kabphrai },
     { id: 'mot-mek', side: 'monster', name: 'มอดเมฆ', from: 'ผีเสื้อกลางคืนปีกขาด', h: 88, stat: [6, 10, 3], sky: '#271e30', glow: '#ff5c9c', move: 'พายุเถ้าปีก', text: 'ซ่อนตัวในเมฆฝนแล้วโฉบลงมา เร็วที่สุดในบรรดาทั้งหมด เถ้าจากปีกทำให้หุ่นมองไม่เห็น', build: motmek },

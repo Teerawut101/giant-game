@@ -79,8 +79,8 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h
         joints.forEach((o, i) => o.rotation.copy(rest[i])); U.tick(v.t);
         const s = Math.sin(v.phase), amp = id === 'hin-ngok' ? 0.2 : 0.46; U.legs?.forEach((L, i) => { L.rotation.x = (i ? -s : s) * amp * v.walk; });
         let k = 0; if (v.atk >= 0) { v.atk += dt / 0.42; k = v.atk < 0.35 ? -v.atk / 0.35 * 0.5 : Math.sin((v.atk - 0.35) / 0.65 * Math.PI); if (v.atk >= 1) v.atk = -1; }
-        const side = v.side || 1, b = U.body; if (b) { b.rotation.y += -s * 0.1 * v.walk + k * 0.7 * side * (v.punch === false ? 0.15 : 1); b.rotation.x += k * (v.punch === false ? -0.08 : 0.22) - wind * 0.25; }
-        U.arms?.forEach((a, i) => { const mine = (i ? 1 : -1) === side ? 1 - (U.m || 0) : 0.15 * (1 - (U.m || 0)); a.rotation.x += (i ? s : -s) * 0.3 * v.walk - k * 1.35 * mine - wind * 0.9; });
+        const side = v.side || 1, b = U.body; if (b) { b.rotation.y += -s * 0.1 * v.walk + k * 0.7 * side * (U.twist || 1) * (v.punch === false ? 0.15 : 1); b.rotation.x += k * (v.punch === false ? -0.08 : 0.22) - wind * 0.25; }
+        U.arms?.forEach((a, i) => { const rt = U.four ? i % 2 : i, mine = (rt ? 1 : -1) === side ? 1 - (U.m || 0) : 0.15 * (1 - (U.m || 0)); a.rotation.x += (rt ? s : -s) * 0.3 * v.walk - k * (a.userData.k ?? 1.35) * mine - wind * 0.9; });
         v.hit = Math.max(0, v.hit - dt * 5); g.position.y = Math.abs(Math.cos(v.phase)) * 0.28 * v.walk; g.position.z = (b ? 0.8 : 2.4) * k - wind * 0.8 - v.hit * 0.5;
         g.rotation.z = s * 0.025 * v.walk; g.rotation.x = (b ? 0 : k * 0.3 - wind * 0.2) - v.hit * 0.09;
         // ร่างจรวด: เอนทั้งตัวไปข้างหน้าแล้วลอยขึ้น
