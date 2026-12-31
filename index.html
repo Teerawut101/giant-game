@@ -23,7 +23,8 @@
     <div class="two"><label>ชื่อผู้เล่น<input id="name" maxlength="14" placeholder="นักบิน"></label><label>ห้อง<input id="room" maxlength="16" placeholder="1" inputmode="latin" autocapitalize="off"></label></div>
     <p id="fail" hidden>เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ลองเปลี่ยนเซิร์ฟเวอร์ด้านล่าง หรือเล่นคนเดียวก่อน</p>
     <button id="go" type="submit">เข้าเล่นกับเพื่อน</button>
-    <div class="two"><button id="alone" type="button">เล่นคนเดียว</button><select id="broker" aria-label="เซิร์ฟเวอร์ MQTT"></select></div>
+    <div class="two"><button id="alone" type="button">เล่นคนเดียว</button><button id="caster" type="button">ผู้บรรยาย (มุมบน)</button></div>
+    <div><select id="broker" aria-label="เซิร์ฟเวอร์ MQTT"></select></div>
     <small>ใช้เซิร์ฟเวอร์ MQTT สาธารณะ ชื่อผู้เล่นมองเห็นได้โดยคนอื่น อย่าใส่ข้อมูลส่วนตัว · <span id="ver"></span></small>
   </div>
 </form>
@@ -33,13 +34,15 @@
   <div id="info"><b id="wave"></b><span id="stage"></span><span>คะแนน <b id="score">0</b></span></div>
   <b id="clock" aria-label="เวลาที่เหลือ"></b>
   <ol id="top"></ol>
+  <div id="join"><canvas id="joinqr" role="img" aria-label="QR code สำหรับเข้าเล่น"></canvas><b>สแกนเข้าร่วมสู้</b><span id="joinroom"></span></div>
+  <div id="feed" aria-live="polite"></div><button id="cam"></button>
   <canvas id="radar" width="200" height="200"></canvas>
   <div id="menu"><span id="net"></span><button id="share">ชวนเพื่อน</button><button id="mute"></button><button id="exit">ออก</button></div>
   <div id="joy"><b>▲</b><b>▼</b><b>◀</b><b>▶</b><i></i></div><p id="turn">หมุนจอเป็นแนวนอนจะเล่นง่ายกว่า</p>
-  <button id="dash" aria-label="พุ่งหลบ">พุ่ง</button><button id="skill"><span id="skname"></span></button><button id="morph" hidden>เป็นจรวด</button><button id="hit" aria-label="ยิง">ยิง</button>
+  <button id="dash" aria-label="พุ่งหลบ">พุ่ง</button><button id="skill"><span id="skname"></span></button><button id="morph" hidden>เป็นจรวด</button><button id="hide" hidden>ล่องหน</button><button id="hit" aria-label="ยิง">ยิง</button>
   <section id="board" hidden><h2 id="btitle"></h2><p>อันดับฝ่ายหุ่นยนต์เหล็ก</p><ol id="rank"></ol><p id="best"></p><button id="next" type="button"></button></section>
   <section id="invite" hidden><h2>ชวนเพื่อน</h2><p id="invroom"></p><canvas id="qr" role="img" aria-label="QR code ของห้อง"></canvas><p>ให้เพื่อนเปิดกล้องมือถือแล้วสแกน</p><p id="invlink"></p><div><button id="invcopy" type="button"></button><button id="invsend" type="button">ส่งลิงก์</button><button id="invclose" type="button">ปิด</button></div></section>
-  <p id="keys">เดินหน้า/ถอย W S · เลี้ยว A D · หมุนกล้องลากเมาส์ · ยิง J · ท่าไม้ตาย K · พุ่ง L · แปลงร่าง E (ดินดิน)</p>
+  <p id="keys">เดินหน้า/ถอย W S · เลี้ยว A D · หมุนกล้องลากเมาส์ · ยิง J · ท่าไม้ตาย K · พุ่ง L · ดินดิน: แปลงร่าง E ล่องหน Q</p>
 </div>
 <div id="hurt"></div><div id="pops"></div><p id="toast" role="status"></p>
 

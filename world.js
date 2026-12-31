@@ -50,7 +50,7 @@ function makeWorld(R) {
   const N = 500, rp = new Float32Array(N * 6), rs = [...Array(N)].map(() => [(rnd() - 0.5) * 60, rnd() * 34, (rnd() - 0.5) * 60, 26 + rnd() * 14]), rg = new T.BufferGeometry(); rg.setAttribute('position', new T.BufferAttribute(rp, 3)); const rain = new T.LineSegments(rg, new T.LineBasicMaterial({ color: '#b9cbe0', transparent: true, opacity: 0.3 })); rain.frustumCulled = false; S.add(rain);
 
   const AIR = { city: ['#1d2a38', 40, 150], sea: ['#1a3741', 34, 135], hill: ['#4a5b70', 50, 190] }, w = { S, sun, sky, stage: '', rain, waveY, clock };
-  w.set = p => { if (w.stage === p) return; w.stage = p; for (const k in sets) sets[k].visible = k === p; const [c, a, b] = AIR[p]; sky.set(c); S.fog.color.set(c); S.fog.near = a; S.fog.far = b; rain.material.opacity = p === 'hill' ? 0.8 : 0.3; w.mend(); };
+  w.set = p => { if (w.stage === p) return; w.stage = p; for (const k in sets) sets[k].visible = k === p; const [c, a, b] = AIR[p]; sky.set(c); S.fog.color.set(c); S.fog.near = w.wide ? 170 : a; S.fog.far = w.wide ? 420 : b; rain.material.opacity = p === 'hill' ? 0.8 : 0.3; w.mend(); };
   // คืนสภาพของที่พังทั้งหมด
   w.mend = () => { for (const { q, items } of solid[w.stage] || []) { items.forEach((a, i) => { if (!a.gone) return; a.gone = 0; d.position.set(a.x, a.y, a.z); d.rotation.set(0, a.r, 0); d.scale.set(a.w, a.h, a.d); d.updateMatrix(); q.setMatrixAt(i, d.matrix); }); q.instanceMatrix.needsUpdate = true; } boats.forEach(o => { o.sunk = 0; }); };
   // เหยียบ: คืนรายการจุดที่เพิ่งพัง เพื่อให้เกมพ่นฝุ่น
@@ -61,5 +61,7 @@ function makeWorld(R) {
     if (rain.visible) { const sn = w.stage === 'hill'; rs.forEach((r, i) => { r[1] -= r[3] * dt * (sn ? 0.13 : 1); if (r[1] < 0) r[1] += 34; const x = cam.x + r[0] + (sn ? Math.sin(clock.value * 0.6 + i) : 0), y = r[1], z = cam.z + r[2]; rp.set([x, y, z, x + (sn ? 0.09 : 0.12), y + (sn ? 0.1 : 1), z], i * 6); }); rg.attributes.position.needsUpdate = true; }
     if (w.stage === 'sea') boats.forEach((o, i) => { if (o.sunk) o.sunk = Math.min(4, o.sunk + dt); const p = o.b.position; p.y = waveY(p.x, p.z) - o.sunk * 1.2; o.b.rotation.x = Math.sin(clock.value * 1.3 + i) * 0.12 + o.sunk * 0.3; o.b.rotation.z = Math.sin(clock.value * 1.7 + i * 2) * 0.1; });
   };
+  // มุมผู้บรรยายมองจากที่สูง ต้องดันหมอกออกไป
+  w.far = on => { if (!!w.wide === on) return; w.wide = on; const s = w.stage; w.stage = ''; w.set(s); };
   w.set('city'); return w;
 }

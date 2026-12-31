@@ -26,12 +26,13 @@ function makeNet(on) {
       const [kind, id] = topic.slice(base().length + 1).split('/'); let m; try { m = JSON.parse(buf.toString()); } catch { return; }
       if (!m || typeof m !== 'object') return;
       if (kind === 'p' && /^[a-z0-9]{14}$/.test(id || '') && id !== N.id) on.player?.(id, m);
+      else if (kind === 'c' && /^[a-z0-9]{14}$/.test(id || '') && id !== N.id) on.caster?.(id, m);
       else if (kind === 'm' && m.h !== N.id) on.monsters?.(m); else if (kind === 'e' && m.i !== N.id) on.event?.(m);
     });
   };
   N.join = room => { if (N.room && N.client?.connected) N.client.unsubscribe(base() + '/#'); N.room = room; if (N.client?.connected) N.client.subscribe(base() + '/#'); };
   const send = (t, m) => { if (N.client?.connected && N.room) N.client.publish(`${base()}/${t}`, JSON.stringify(m), { qos: 0 }); };
-  N.player = m => send('p/' + N.id, m); N.monsters = m => send('m', m); N.event = m => send('e', { ...m, i: N.id });
+  N.player = m => send('p/' + N.id, m); N.caster = m => send('c/' + N.id, m); N.monsters = m => send('m', m); N.event = m => send('e', { ...m, i: N.id });
   N.close = () => { const c = N.client; N.client = null; if (c) { if (c.connected && N.room) c.publish(`${base()}/p/${N.id}`, '{"bye":1}'); c.end(); } say('off'); };
   return N;
 }
