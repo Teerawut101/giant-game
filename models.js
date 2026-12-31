@@ -416,6 +416,45 @@ normal=normalize(abs(dt)*normal-sign(dt)*(dFdx(gH)*r1+dFdy(gH)*r2));}`;
     return done(g, t => { legs.forEach(([l, i, s]) => { l.rotation.y = Math.sin(t * 2.4 - i * 0.6) * 0.16 * s; }); jaws.forEach(([j, s]) => { j.rotation.y = s * (0.08 + Math.sin(t * 1.9) * 0.16); }); hd.rotation.z = Math.sin(t * 0.8) * 0.07; });
   }
 
+  function dindin() { // ดินดิน: หุ่นแปลงร่างเป็นจรวด สีและชิ้นส่วนมาจากโมเดลที่เจ้าของเกมต่อเอง
+    const g = new T.Group(), A = mat('#56672f', { m: 0.4 }), R = mat('#b0241a', { m: 0.35, r: 0.4 }), F = mat('#cbb981', { m: 0.15 }), Y = mat('#dba51c', { m: 0.3 }), W = mat('#a9afb3', { m: 0.6, r: 0.4 }), K = mat('#15171a', { m: 0.1, r: 0.9 }), S = STEEL(), D = DARK(), O = mat('#ff8a2a', { glow: 2.4 }), Gn = mat('#2fe07a', { glow: 1.6 }), U = g.userData, sm = T.MathUtils.smoothstep, mix = T.MathUtils.lerp;
+    const joint = (p, ...a) => { const q = grp(p, ...a); q.userData.dyn = true; return q; };
+    // ขา มีล้อที่ข้อเท้าและครีบสีทรายหลังน่อง กลายเป็นท้ายจรวด
+    both(s => {
+      const q = leg(g, s, { x: 0.9, hip: 5.4, knee: 3.1, w: 0.9, A, B: R, S, D, out: 0.3 });
+      cyl(q, K, 0.95, 0.95, 0.6, s * 2.15, 1.25, -0.45, 0, 0, Math.PI / 2, 20); for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283; box(q, K, 0.66, 0.2, 0.22, s * 2.15, 1.25 + Math.cos(a) * 0.96, -0.45 + Math.sin(a) * 0.96, a); }
+      cyl(q, W, 0.56, 0.56, 0.66, s * 2.15, 1.25, -0.45, 0, 0, Math.PI / 2, 14); cyl(q, D, 0.2, 0.2, 0.74, s * 2.15, 1.25, -0.45, 0, 0, Math.PI / 2, 8); for (let i = 0; i < 3; i++) box(q, D, 0.7, 0.1, 1.0, s * 2.15, 1.25, -0.45, i * 1.047);
+      plate(q, F, 0.16, 2.3, 1.7, 1, 0.35, s * 1.25, 2.1, -1.35, 0.35, 0, 0, 0.05); cyl(q, S, 0.34, 0.5, 0.7, s * 1.2, 0.9, -1.0, 0.2, 0, 0, 12);
+    });
+    plate(g, D, 2.1, 0.9, 1.4, 1.1, 1, 0, 5.5, 0); both(s => { for (let i = 0; i < 3; i++) put(g, new T.ConeGeometry(0.15, 0.9, 5), Gn, s * (1.2 + i * 0.12), 5.75, 0.55 - i * 0.35, 0.3 - i * 0.3, 0, -s * 0.5); });
+    const b = grp(g, 0, 5.8, 0);
+    cyl(b, D, 0.72, 0.8, 0.9, 0, 0.4, 0, 0, 0, 0, 12); [0.15, 0.4, 0.65].forEach(y => ring(b, S, 0.78, 0.06, 0, y, 0, Math.PI / 2));
+    plate(b, D, 2.5, 2.4, 1.7, 1.25, 1.1, 0, 2.0, 0); plate(b, A, 1.3, 1.0, 0.5, 1.3, 1, 0, 1.35, 0.85, -0.1); vents(b, W, 0.8, 4, 0, 1.35, 1.12, 0.2, -0.1);
+    // หน้าต่างห้องขับสองบาน กรอบเทาเหมือนในโมเดลจริง
+    both(s => { const q = grp(b, s * 0.78, 2.6, 0.98, -0.08, s * 0.18); slab(q, W, 1.15, 1.05, 0.3, 0, 0, 0); slab(q, D, 0.8, 0.68, 0.16, 0, 0, 0.13, 0, 0, 0, 0.05); box(q, O, 0.66, 0.1, 0.06, 0, -0.16, 0.24); both(k => cyl(q, W, 0.14, 0.14, 0.14, k * 0.3, 0.58, 0, 0, 0, 0, 10)); plate(b, R, 1.15, 0.3, 1.5, 0.85, 0.8, s * 1.0, 3.32, 0, 0, 0, -s * 0.12, 0.08); });
+    cyl(b, Y, 0.82, 0.9, 0.24, 0, 3.4, 0, 0, 0, 0, 8); for (let i = 0; i < 8; i++) { const a = i * 0.785; box(b, Y, 0.26, 0.24, 0.26, Math.cos(a) * 0.92, 3.4, Math.sin(a) * 0.92, 0, -a); }
+    const hd = grp(b, 0, 3.6, 0); cyl(hd, D, 0.35, 0.42, 0.3, 0, 0.08, 0, 0, 0, 0, 10); plate(hd, A, 1.0, 0.85, 1.05, 0.72, 0.72, 0, 0.58, 0); slab(hd, D, 0.86, 0.3, 0.2, 0, 0.6, 0.47, -0.12, 0, 0, 0.05); box(hd, O, 0.7, 0.11, 0.08, 0, 0.62, 0.58, -0.12); plate(hd, W, 0.5, 0.28, 0.3, 1.2, 1, 0, 0.3, 0.5); cyl(hd, R, 0.16, 0.24, 0.32, 0, 1.12, 0, 0, 0, 0, 8);
+    // หัวจรวดสองซีก ร่างหุ่นกางเป็นกลีบ ร่างจรวดหุบครอบหัว
+    const shell = mat('#56672f', { m: 0.4, two: true }), band = mat('#b0241a', { m: 0.35, two: true }), petals = []; both(s => { const q = joint(b, s * 1.32, 3.45, -0.1), a = s > 0 ? 0 : Math.PI, half = (m, r1, r2, h, y) => { const c = new T.CylinderGeometry(r1, r2, h, 10, 1, true, a, Math.PI); return put(q, c, m, -s * 1.32, y, 0.1); }; half(band, 1.28, 1.36, 0.5, 0.25); half(shell, 0.92, 1.28, 1.3, 1.15); half(shell, 0.4, 0.92, 1.1, 2.35); half(band, 0.03, 0.4, 0.75, 3.27); petals.push([q, s]); });
+    // ปืนใหญ่พาดบ่า ร่างจรวดหมุนชี้ไปข้างหน้า
+    const gun = joint(b, -1.2, 3.75, -1.0); slab(gun, D, 0.75, 0.9, 0.75, 0, 0, 0); slab(gun, R, 0.8, 0.28, 0.8, 0, -0.55, 0); both(k => cyl(gun, A, 0.17, 0.17, 0.2, k * 0.2, -0.3, -0.42, Math.PI / 2, 0, 0, 10)); cyl(gun, A, 0.42, 0.45, 1.7, 0, 1.2, 0, 0, 0, 0, 14); cyl(gun, Y, 0.47, 0.47, 0.2, 0, 2.12, 0, 0, 0, 0, 10); cyl(gun, A, 0.27, 0.32, 0.9, 0, 2.6, 0, 0, 0, 0, 12); cyl(gun, D, 0.2, 0.2, 0.7, 0, 3.3, 0, 0, 0, 0, 10); cyl(gun, A, 0.29, 0.29, 0.22, 0, 3.6, 0, 0, 0, 0, 12);
+    // แขน: จรวดแดงที่ต้นแขน ปืนกลที่ปลายแขน
+    const arms = [], fores = []; both(s => {
+      const a = grp(b, s * 2.1, 2.7, 0, 0, 0, s * 0.14); arms.push(a); ball(a, D, 0.62, 0, 0, 0); plate(a, A, 1.25, 1.0, 1.35, 0.8, 0.8, s * 0.2, 0.2, 0, 0, 0, -s * 0.15); cyl(a, O, 0.2, 0.2, 0.12, s * 0.3, 0.2, 0.68, Math.PI / 2, 0, 0, 10);
+      cyl(a, S, 0.3, 0.28, 1.5, 0, -0.95, 0, 0, 0, 0, 10); plate(a, R, 0.72, 0.8, 0.8, 1.15, 1.1, 0, -0.95, 0);
+      const m = grp(a, s * 1.12, 0.1, -0.1); slab(m, D, 0.5, 0.6, 0.6, -s * 0.25, 0, 0); cyl(m, R, 0.27, 0.27, 2.4, 0, 0, 0, 0, 0, 0, 12); cyl(m, R, 0.2, 0.27, 0.3, 0, 1.35, 0, 0, 0, 0, 12); put(m, new T.ConeGeometry(0.2, 0.6, 12), R, 0, 1.8, 0); cyl(m, D, 0.29, 0.29, 0.1, 0, 0.8, 0, 0, 0, 0, 12); for (let i = 0; i < 4; i++) { const k = grp(m, 0, -1.0, 0, 0, i * 1.571 + 0.785); plate(k, R, 0.42, 0.85, 0.09, 0.35, 1, 0.38, 0, 0, 0, 0, 0, 0.03); }
+      const f = joint(a, 0, -1.75, 0, -0.75); fores.push(f); cyl(f, D, 0.36, 0.36, 0.85, 0, 0, 0, 0, 0, Math.PI / 2, 12); plate(f, A, 0.85, 1.5, 0.95, 0.85, 0.85, 0, -0.95, 0); plate(f, F, 0.14, 1.3, 0.8, 1, 0.5, s * 0.5, -0.85, -0.2, 0, 0, 0, 0.04); fist(f, D, S, 0.7, s, 0, -1.95, 0); both(k => { cyl(f, W, 0.13, 0.13, 1.7, k * 0.2, -1.5, 0.62, 0, 0, 0, 10); cyl(f, D, 0.17, 0.17, 0.3, k * 0.2, -2.35, 0.62, 0, 0, 0, 10); }); slab(f, D, 0.75, 0.7, 0.4, 0, -0.9, 0.55);
+    });
+    const flame = grp(g, 0, 0.1, -0.2); both(s => { const q = grp(flame, s * 1.2, 0, 0); [['#ff7a24', 0.55, 0.75, 4.2], ['#fff0b8', 0.9, 0.4, 2.6]].forEach(([c, o, r, h]) => put(q, new T.ConeGeometry(r, h, 12, 1, true), mat(c, { a: o, glow: 3, two: true }), 0, -h / 2, 0, Math.PI)); });
+    U.m = 0; U.morph = true; Object.assign(U, { body: b, arms });
+    return done(g, t => {
+      const m = U.m, open = 1 - sm(m, 0.45, 1), k = sm(m, 0, 0.6), L = U.legs;
+      petals.forEach(([q, s]) => { q.rotation.z = -s * open * (0.95 + Math.sin(t * 1.3) * 0.02); }); gun.rotation.x = mix(1.5, 0, k); gun.position.x = mix(-1.2, 0, k); gun.position.z = mix(-1.0, -1.65, k); gun.position.y = mix(3.75, 2.2, k);
+      arms.forEach((a, i) => { const s = i ? 1 : -1; a.rotation.x = Math.sin(t * 1.4 + i * Math.PI) * 0.06 * (1 - m); a.rotation.z = s * mix(0.14, 0.03, k); }); fores.forEach(f => { f.rotation.x = mix(-0.75, 0, k); }); L.forEach((l, i) => { l.position.x = (i ? -1 : 1) * 0.22 * k; });
+      b.position.y = 5.8 + Math.sin(t * 1.5) * 0.06 * (1 - m); hd.rotation.y = Math.sin(t * 0.6) * 0.3 * (1 - m); flame.visible = m > 0.6; flame.scale.set(1, 0.8 + Math.sin(t * 47) * 0.15 + Math.sin(t * 31) * 0.1, 1);
+    });
+  }
+
   // sky = สีท้องฟ้าและหมอก, glow = สีแสงประจำตัว, stat = [พลัง, ความเร็ว, เกราะ] เต็ม 10
   return [
     { id: 'prateep', side: 'robot', name: 'ประทีป', from: 'หุ่นยามประภาคาร', h: 84, stat: [6, 6, 6], sky: '#1d2a38', glow: '#ffb457', move: 'แตรหมอกคำราม', text: 'หุ่นเฝ้าชายฝั่ง หัวเป็นตะเกียงในกรงเหล็ก ยิงคลื่นเสียงจากแขนขวา แล้วเหวี่ยงสมอด้ามยาวซ้ำ', build: prateep },
@@ -424,6 +463,7 @@ normal=normalize(abs(dt)*normal-sign(dt)*(dFdx(gH)*r1+dFdy(gH)*r2));}`;
     { id: 'panchan', side: 'robot', name: 'ปั้นจั่น', from: 'หุ่นเครนนักล่า', h: 96, stat: [8, 5, 4], sky: '#252a24', glow: '#f2c037', move: 'ลูกตุ้มถล่ม', text: 'สูงที่สุดในทีม แขนบูมคว้าศัตรูจากระยะไกล แล้วฟาดด้วยลูกตุ้มหนาม แต่ขาโครงถักเปราะ', build: panchan },
     { id: 'sai-chon', side: 'robot', name: 'สายชล', from: 'หุ่นเรือหางยาว', h: 82, stat: [6, 9, 4], sky: '#152c2c', glow: '#5fe0c4', move: 'ลำแสงกระดูกงู', text: 'เร็วที่สุดในทีมหุ่น ฟันด้วยใบพายคมสองมือติดกัน ฟาดซ้ำด้วยหางใบพัด แล้วเปิดกาบเรือที่อกยิงลำแสงปิดท้าย', build: saichon },
     { id: 'thawarabal', side: 'robot', name: 'ทวารบาล', from: 'หุ่นประตูเมืองโบราณ', h: 92, stat: [9, 3, 9], sky: '#26262b', glow: '#e8bd55', move: 'กระบองทลายกำแพง', text: 'ประตูเมืองเก่าที่ลุกขึ้นยืนเฝ้าเมือง เกราะหินซ้อนหลายชั้น ฟาดกระบองแปดเหลี่ยมหนักจนพื้นยุบ', build: thawan },
+    { id: 'dindin', side: 'robot', name: 'ดินดิน', from: 'หุ่นแปลงร่างจรวด', h: 86, stat: [6, 7, 5], sky: '#23291d', glow: '#ff8a3a', move: 'จรวดแดงคู่', text: 'ร่างจรวดบินยิงลงมาจากข้างบน ร่างหุ่นยิงปืนใหญ่และต่อยระยะใกล้', build: dindin },
     { id: 'hin-ngok', side: 'monster', name: 'หินงอก', from: 'อสูรถ้ำหลังผลึก', h: 72, stat: [8, 3, 10], sky: '#2c241b', glow: '#f0a03c', move: 'ผลึกแทงดิน', text: 'หลับอยู่ใต้ภูเขามานับพันปี ผลึกบนหลังแตกคมและงอกใหม่ได้ทุกครั้งที่ถูกทุบ', build: hinngok },
     { id: 'kab-phrai', side: 'monster', name: 'กาบพราย', from: 'ซากไม้ผีสิง', h: 84, stat: [6, 4, 6], sky: '#1c261c', glow: '#b4ee62', move: 'สปอร์กลืนเมือง', text: 'ซากต้นไม้ที่เชื้อราเข้าครอง ปล่อยสปอร์จากซี่โครงกลวง และฉีกเหล็กด้วยเล็บราก', build: kabphrai },
     { id: 'mot-mek', side: 'monster', name: 'มอดเมฆ', from: 'ผีเสื้อกลางคืนปีกขาด', h: 88, stat: [6, 10, 3], sky: '#271e30', glow: '#ff5c9c', move: 'พายุเถ้าปีก', text: 'ซ่อนตัวในเมฆฝนแล้วโฉบลงมา เร็วที่สุดในบรรดาทั้งหมด เถ้าจากปีกทำให้หุ่นมองไม่เห็น', build: motmek },

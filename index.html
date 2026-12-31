@@ -15,7 +15,7 @@
 <p id="boot">กำลังโหลด…</p>
 
 <form id="form" autocomplete="off">
-  <header><h1>ศึกพิทักษ์นคร</h1><p>เลือกหุ่นยักษ์ แล้วช่วยกันสู้สัตว์ประหลาดที่บุกมาไม่หยุด</p></header>
+  <header><h1>ศึกพิทักษ์นคร</h1><p>เลือกหุ่นยักษ์ ทำคะแนนให้ได้มากที่สุดในภารกิจละ 5 นาที</p></header>
   <div class="card">
     <div class="who"><div><h2 id="bname"></h2><p id="bfrom"></p></div><p id="bmove"></p></div>
     <div id="bars"></div>
@@ -31,12 +31,14 @@
 <div id="hud">
   <div id="life"><div><i id="hp"></i></div><span id="hpn">100</span></div>
   <div id="info"><b id="wave"></b><span id="stage"></span><span>คะแนน <b id="score">0</b></span></div>
+  <b id="clock" aria-label="เวลาที่เหลือ"></b>
   <ol id="top"></ol>
   <canvas id="radar" width="200" height="200"></canvas>
   <div id="menu"><span id="net"></span><button id="share">ชวนเพื่อน</button><button id="mute"></button><button id="exit">ออก</button></div>
   <div id="joy"><i></i></div>
-  <button id="dash" aria-label="พุ่งหลบ">พุ่ง</button><button id="skill"><span id="skname"></span></button><button id="hit" aria-label="โจมตี">ตี</button>
-  <p id="keys">เดิน W A S D · หมุนกล้องลากเมาส์ · ตี J · ท่าไม้ตาย K · พุ่ง L</p>
+  <button id="dash" aria-label="พุ่งหลบ">พุ่ง</button><button id="skill"><span id="skname"></span></button><button id="morph" hidden>เป็นจรวด</button><button id="hit" aria-label="โจมตี">ตี</button>
+  <section id="board" hidden><h2 id="btitle"></h2><p>อันดับฝ่ายหุ่นยนต์เหล็ก</p><ol id="rank"></ol><p id="best"></p><button id="next" type="button"></button></section>
+  <p id="keys">เดิน W A S D · หมุนกล้องลากเมาส์ · ตี J · ท่าไม้ตาย K · พุ่ง L · แปลงร่าง E (ดินดิน)</p>
 </div>
 <div id="hurt"></div><div id="pops"></div><p id="toast" role="status"></p>
 

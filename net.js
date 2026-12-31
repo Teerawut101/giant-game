@@ -5,7 +5,7 @@ const BROKERS = [
   { name: 'EMQX', url: 'wss://broker.emqx.io:8084/mqtt' },
   { name: 'HiveMQ', url: 'wss://broker.hivemq.com:8884/mqtt' },
 ];
-const PREFIX = 'nakhon-giants-7c41/v1', ROOM_MAX = 12;
+const PREFIX = 'nakhon-giants-7c41/v2', ROOM_MAX = 12;
 const num = (v, a, b, d = a) => (typeof v === 'number' && isFinite(v) ? Math.min(b, Math.max(a, v)) : d);
 const word = (v, n) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e]/g, '').slice(0, n) : '');
 

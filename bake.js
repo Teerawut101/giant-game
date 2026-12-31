@@ -68,17 +68,20 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h
     p.drop.forEach(i => { if (!keep.has(i) || !all[i].isMesh) { all[i].parent.remove(all[i]); } });
     const root = new T.Group(); root.add(g); g.rotation.order = 'YXZ';
     const joints = [U.body, ...(U.arms || [])].filter(Boolean), rest = joints.map(o => o.rotation.clone());
-    const v = { id, root, g, h: p.h, phase: 0, walk: 0, hit: 0, t: Math.random() * 50, reset() { v.phase = v.walk = v.hit = 0; v.atk = -1; g.rotation.set(0, 0, 0); g.position.set(0, 0, 0); root.scale.setScalar(1); }, atk: -1, fire: U.fire,
+    const v = { id, root, g, h: p.h, phase: 0, walk: 0, hit: 0, t: Math.random() * 50, reset() { v.phase = v.walk = v.hit = 0; v.atk = -1; v.form = 0; if (U.morph) U.m = 0; g.rotation.set(0, 0, 0); g.position.set(0, 0, 0); root.scale.setScalar(1); }, atk: -1, fire: U.fire,
       // speed = ความเร็วเดินจริง, wind = 0..1 กำลังง้างท่า
       step(dt, speed, wind = 0) {
-        v.t += dt; v.walk += (Math.min(1, speed / 6) - v.walk) * Math.min(1, dt * 8); v.phase += dt * (1.6 + speed * 0.42) * (v.walk > 0.02 ? 1 : 0);
+        v.t += dt; if (U.morph) { U.m += Math.max(-dt / 0.7, Math.min(dt / 0.7, v.form - U.m)); speed *= 1 - U.m; }
+        v.walk += (Math.min(1, speed / 6) - v.walk) * Math.min(1, dt * 8); v.phase += dt * (1.6 + speed * 0.42) * (v.walk > 0.02 ? 1 : 0);
         joints.forEach((o, i) => o.rotation.copy(rest[i])); U.tick(v.t);
         const s = Math.sin(v.phase), amp = id === 'hin-ngok' ? 0.2 : 0.46; U.legs?.forEach((L, i) => { L.rotation.x = (i ? -s : s) * amp * v.walk; });
         let k = 0; if (v.atk >= 0) { v.atk += dt / 0.42; k = v.atk < 0.35 ? -v.atk / 0.35 * 0.5 : Math.sin((v.atk - 0.35) / 0.65 * Math.PI); if (v.atk >= 1) v.atk = -1; }
-        const side = v.side || 1, b = U.body; if (b) { b.rotation.y += -s * 0.1 * v.walk + k * 0.7 * side; b.rotation.x += k * 0.22 - wind * 0.25; }
-        U.arms?.forEach((a, i) => { const mine = (i ? 1 : -1) === side ? 1 : 0.15; a.rotation.x += (i ? s : -s) * 0.3 * v.walk - k * 1.35 * mine - wind * 0.9; });
+        const side = v.side || 1, b = U.body; if (b) { b.rotation.y += -s * 0.1 * v.walk + k * 0.7 * side * (v.punch === false ? 0.15 : 1); b.rotation.x += k * (v.punch === false ? -0.08 : 0.22) - wind * 0.25; }
+        U.arms?.forEach((a, i) => { const mine = (i ? 1 : -1) === side ? 1 - (U.m || 0) : 0.15 * (1 - (U.m || 0)); a.rotation.x += (i ? s : -s) * 0.3 * v.walk - k * 1.35 * mine - wind * 0.9; });
         v.hit = Math.max(0, v.hit - dt * 5); g.position.y = Math.abs(Math.cos(v.phase)) * 0.28 * v.walk; g.position.z = (b ? 0.8 : 2.4) * k - wind * 0.8 - v.hit * 0.5;
         g.rotation.z = s * 0.025 * v.walk; g.rotation.x = (b ? 0 : k * 0.3 - wind * 0.2) - v.hit * 0.09;
+        // ร่างจรวด: เอนทั้งตัวไปข้างหน้าแล้วลอยขึ้น
+        if (U.morph && U.m > 0) { const e = U.m * U.m * (3 - 2 * U.m); g.rotation.x += e * 1.52; g.position.y += e * (15 + Math.sin(v.t * 2) * 0.3); g.position.z -= e * 6; }
       } };
     v.reset(); return v;
   }
