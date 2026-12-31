@@ -514,6 +514,26 @@ normal=normalize(abs(dt)*normal-sign(dt)*(dFdx(gH)*r1+dFdy(gH)*r2));}`;
     });
   }
 
+  function atsani() { // อัสนี: หุ่นตัวต่อ 3 มือ แขนยาวถือดาบส้ม สีและชิ้นส่วนมาจากโมเดลที่เจ้าของเกมต่อเอง
+    const g = new T.Group(), c = (x, o = {}) => mat(x, { m: 0.2, r: 0.42, ...o }), G = c('#0c8f3a'), R = c('#c21a20'), Y = c('#f2b81a'), K = c('#1a202b'), W = c('#c4cac6'), O = mat('#ff4a10', { glow: 0.6 }), P = mat('#5ee6ff', { glow: 1.8 }), E = mat('#ffe27a', { glow: 2.6 }), S = STEEL(), D = DARK(), C0 = { G, R, Y, K, W, S, D };
+    brickLegs(g, C0);
+    const b = grp(g, 0, 5.7, 0); // ลำตัวขาวสองท่อน คั่นแดง มีสันเหลืองกลาง
+    fork(b, W, 1.55, 2.1, 0.8, 2, 0, 0.35, 0.1); slab(b, R, 1.7, 0.5, 0.8, 0, 1.5, 0); cyl(b, D, 0.6, 0.6, 0.9, 0, 1.2, -0.1, 0, 0, 0, 12);
+    fork(b, W, 1.75, 2.8, 0.85, 3, 0, 2.8, 0.3); slab(b, D, 1.7, 1.9, 0.7, 0, 2.7, -0.45); link(b, Y, [V(0, 0.4, 0.72), V(0, 2.5, 0.95)], 0.5, 0.4);
+    both(s => box(b, P, 0.14, 0.9, 0.08, s * 0.58, 2.9, 0.76)); link(b, R, [V(-0.35, 2.9, -0.8), V(-0.35, 3.9, -1.35), V(-0.35, 5.2, -1.1)], 1.1, 0.4); // แผ่นแดงหักมุมหลังคอ
+    // หัว: แผ่นแดงสูงปลายแฉก มีสันขาวพาดหน้า
+    const hd = grp(b, 0, 4.25, 0.15); cyl(hd, D, 0.42, 0.5, 0.6, 0, -0.05, 0, 0, 0, 0, 10); fork(hd, R, 1.45, 3.0, 0.75, 1, 0, 1.6, 0); link(hd, W, [V(0, -0.5, 0.62), V(0, 1.75, 0.62)], 0.4, 0.4);
+    both(s => { slab(hd, K, 0.46, 0.4, 0.2, s * 0.42, 1.2, 0.4, 0, 0, 0, 0.05); box(hd, E, 0.32, 0.16, 0.1, s * 0.42, 1.2, 0.52); });
+    // มือที่ 1: แขนยาวถือดาบ เขียว ขาว เหลือง ส้ม
+    const arm = grp(b, -0.95, 3.55, -0.35); ball(arm, D, 0.5, 0, 0, 0); link(arm, G, [V(0, 0, 0), V(-1.3, 0.2, 0), V(-2.3, -0.75, 0.15)], 0.75, 0.8);
+    const sw = along(arm, V(-2.3, -0.75, 0.2), V(-0.55, -0.6, 0.55)); ball(sw, D, 0.42, 0, 0, 0); fork(sw, G, 1.15, 1.9, 0.6, 3, 0, 0.8, 0); link(sw, W, [V(0, 1.1, 0.42), V(0, 2.5, 0.42)], 0.4, 0.34); fork(sw, Y, 1.2, 1.9, 0.6, 3, 0, 2.6, 0);
+    slab(sw, S, 1.5, 0.26, 0.8, 0, 3.5, 0); fork(sw, O, 0.72, 4.4, 0.32, 1, 0, 5.6, 0); for (let i = 0; i < 6; i++) cyl(sw, P, 0.1, 0.1, 0.38, 0, 4.0 + i * 0.5, 0, Math.PI / 2, 0, 0, 8);
+    // มือที่ 2 และ 3: ก้ามปล่อยไฟฟ้า ลูกไฟฟ้าลอยอยู่กลางก้าม
+    const orbs = [], claws = []; both(s => { const a = clawArm(b, s, C0, s * 0.95, 2.6, 0.35); claws.push(a); const f = along(a, V(s * 1.9, -0.75, 0.35), V(s * 0.35, -0.75, 0.6)), o = grp(f, 0, 2.15, 0); o.userData.dyn = true; orbs.push(o); ball(o, P, 0.3, 0, 0, 0); ball(o, mat('#7feaff', { a: 0.28, glow: 2 }), 0.58, 0, 0, 0); });
+    arm.userData.k = 2.3; Object.assign(g.userData, { body: b, arms: [arm, ...claws], twist: -1 });
+    return done(g, t => { b.position.y = 5.7 + Math.sin(t * 1.4) * 0.06; hd.rotation.y = Math.sin(t * 0.6) * 0.35; arm.rotation.x = Math.sin(t * 1.1) * 0.08; orbs.forEach((o, i) => o.scale.setScalar(1 + Math.sin(t * 21 + i * 2) * 0.2 + Math.sin(t * 8 + i) * 0.15)); });
+  }
+
   function sikon() { // สี่กร: หุ่นตัวต่อ 4 แขน สีและชิ้นส่วนมาจากโมเดลที่เจ้าของเกมต่อเอง
     const g = new T.Group(), c = (x, o = {}) => mat(x, { m: 0.2, r: 0.42, ...o }), G = c('#0c8f3a'), R = c('#c21a20'), Y = c('#f2b81a'), K = c('#1a202b'), W = c('#c4cac6'), O = mat('#ff3d08', { glow: 0.75 }), P = mat('#18a4ff', { glow: 1.3 }), E = mat('#ffe27a', { glow: 2.6 }), S = STEEL(), D = DARK();
     const C0 = { G, R, Y, K, W, S, D }; brickLegs(g, C0);
@@ -553,6 +573,7 @@ normal=normalize(abs(dt)*normal-sign(dt)*(dFdx(gH)*r1+dFdy(gH)*r2));}`;
     { id: 'dindin', side: 'robot', name: 'ดินดิน', from: 'หุ่นแปลงร่างจรวด', h: 86, stat: [6, 7, 5], sky: '#23291d', glow: '#ff8a3a', move: 'จรวดแดงคู่', text: 'ร่างจรวดบินยิงลงมาจากข้างบน ร่างหุ่น 4 แขนยิงปืนใหญ่และต่อยระยะใกล้', build: dindin },
     { id: 'si-kon', side: 'robot', name: 'สี่กร', from: 'หุ่นตัวต่อ 4 แขน', h: 88, stat: [8, 6, 5], sky: '#1c2630', glow: '#58dcff', move: 'ปืนใหญ่พลาสม่า', text: 'แขนหนึ่งยิงปืนใหญ่พลาสม่า อีกแขนฟันด้วยดาบไฟ และมีก้ามคู่ล่างไว้คีบศัตรู', build: sikon },
     { id: 'weha', side: 'robot', name: 'เวหา', from: 'หุ่นตัวต่อมีปีก', h: 86, stat: [7, 8, 4], sky: '#241f36', glow: '#c184ff', move: 'คลื่นพลังงาน', text: 'กางปีกบินขึ้นฟ้า ล่องหน ปล่อยคลื่นพลังงาน และใช้ก้ามตีได้ทั้งบนพื้นและกลางอากาศ', build: weha },
+    { id: 'atsani', side: 'robot', name: 'อัสนี', from: 'หุ่นตัวต่อ 3 มือ', h: 87, stat: [8, 7, 4], sky: '#16283a', glow: '#6fe9ff', move: 'คลื่นไฟฟ้า', text: 'สองมือปล่อยคลื่นไฟฟ้า มือที่สามเป็นดาบไว้ฟัน และกระโดดข้ามศัตรูได้', build: atsani },
     { id: 'hin-ngok', side: 'monster', name: 'หินงอก', from: 'อสูรถ้ำหลังผลึก', h: 72, stat: [8, 3, 10], sky: '#2c241b', glow: '#f0a03c', move: 'ผลึกแทงดิน', text: 'หลับอยู่ใต้ภูเขามานับพันปี ผลึกบนหลังแตกคมและงอกใหม่ได้ทุกครั้งที่ถูกทุบ', build: hinngok },
     { id: 'kab-phrai', side: 'monster', name: 'กาบพราย', from: 'ซากไม้ผีสิง', h: 84, stat: [6, 4, 6], sky: '#1c261c', glow: '#b4ee62', move: 'สปอร์กลืนเมือง', text: 'ซากต้นไม้ที่เชื้อราเข้าครอง ปล่อยสปอร์จากซี่โครงกลวง และฉีกเหล็กด้วยเล็บราก', build: kabphrai },
     { id: 'mot-mek', side: 'monster', name: 'มอดเมฆ', from: 'ผีเสื้อกลางคืนปีกขาด', h: 88, stat: [6, 10, 3], sky: '#271e30', glow: '#ff5c9c', move: 'พายุเถ้าปีก', text: 'ซ่อนตัวในเมฆฝนแล้วโฉบลงมา เร็วที่สุดในบรรดาทั้งหมด เถ้าจากปีกทำให้หุ่นมองไม่เห็น', build: motmek },
