@@ -39,6 +39,8 @@
 
 ## ไฟล์
 
+ทุกครั้งที่แก้เกม ให้เพิ่มเลขรุ่นทั้งใน `update.js` และ `version.json` แอปที่ติดตั้งไว้จะอัปเดตเอง
+
 `models.js` โมเดลหุ่นและสัตว์ประหลาด · `bake.js` รวมชิ้นส่วนให้มือถือเล่นไหว · `world.js` ฉาก · `net.js` MQTT · `game.js` ตัวเกม
 
 ใช้ [three.js](https://threejs.org) และ [MQTT.js](https://github.com/mqttjs/MQTT.js) (สัญญาอนุญาต MIT)
