@@ -71,7 +71,7 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h
     const v = { id, root, g, h: p.h, phase: 0, walk: 0, hit: 0, t: Math.random() * 50, 
       // 0 เห็นปกติ, 1 โปร่งแสง (ตัวเราเองตอนล่องหน), 2 มองไม่เห็น (คนอื่นล่องหน)
       seen: 0, see(k) { if (k === v.seen) return; v.seen = k; root.visible = k < 2; g.traverse(o => { if (!o.isMesh || (o.material.transparent && o.material !== GHOST)) return; o.userData.mat ??= o.material; o.material = k ? GHOST : o.userData.mat; o.castShadow = !k; }); },
-      reset() { v.see(0); v.phase = v.walk = v.hit = 0; v.atk = -1; v.form = 0; if (U.morph) U.m = 0; g.rotation.set(0, 0, 0); g.position.set(0, 0, 0); root.scale.setScalar(1); }, atk: -1, fire: U.fire,
+      reset() { v.see(0); v.phase = v.walk = v.hit = 0; v.atk = -1; v.form = 0; U.aim = U.gun = undefined; if (U.morph) U.m = 0; g.rotation.set(0, 0, 0); g.position.set(0, 0, 0); root.scale.setScalar(1); }, atk: -1, fire: U.fire,
       // speed = ความเร็วเดินจริง, wind = 0..1 กำลังง้างท่า
       step(dt, speed, wind = 0) {
         v.t += dt; if (U.morph) { U.m += Math.max(-dt / 0.7, Math.min(dt / 0.7, v.form - U.m)); speed *= 1 - U.m; }
