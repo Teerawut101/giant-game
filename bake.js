@@ -77,7 +77,7 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h
         v.t += dt; if (U.morph) { U.m += Math.max(-dt / 0.7, Math.min(dt / 0.7, v.form - U.m)); speed *= 1 - U.m; }
         v.walk += (Math.min(1, speed / 6) - v.walk) * Math.min(1, dt * 8); v.phase += dt * (1.6 + speed * 0.42) * (v.walk > 0.02 ? 1 : 0);
         joints.forEach((o, i) => o.rotation.copy(rest[i])); U.tick(v.t);
-        const s = Math.sin(v.phase), amp = id === 'hin-ngok' ? 0.2 : 0.46; U.legs?.forEach((L, i) => { L.rotation.x = (i ? -s : s) * amp * v.walk; });
+        const s = Math.sin(v.phase), amp = id === 'hin-ngok' ? 0.2 : 0.46; U.legs?.forEach((L, i) => { L.rotation.x = (i % 2 ? -s : s) * amp * v.walk; });
         let k = 0; if (v.atk >= 0) { v.atk += dt / 0.42; k = v.atk < 0.35 ? -v.atk / 0.35 * 0.5 : Math.sin((v.atk - 0.35) / 0.65 * Math.PI); if (v.atk >= 1) v.atk = -1; }
         const side = v.side || 1, b = U.body; if (b) { b.rotation.y += -s * 0.1 * v.walk + k * 0.7 * side * (U.twist || 1) * (v.punch === false ? 0.15 : 1); b.rotation.x += k * (v.punch === false ? -0.08 : 0.22) - wind * 0.25; }
         U.arms?.forEach((a, i) => { const rt = U.four ? i % 2 : i, up = U.fly ? 1 : 1 - (U.m || 0), mine = ((rt ? 1 : -1) === side ? 1 : 0.15) * up; a.rotation.x += (rt ? s : -s) * 0.3 * v.walk - k * (a.userData.k ?? 1.35) * mine - wind * 0.9; });

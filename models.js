@@ -514,6 +514,61 @@ normal=normalize(abs(dt)*normal-sign(dt)*(dFdx(gH)*r1+dFdy(gH)*r2));}`;
     });
   }
 
+  // มกร: สัตว์ยักษ์ของเกมนี้เอง แปลงร่างได้ 3 ร่าง ร่างแรกปั้นตามตัวต่อที่เจ้าของเกมต่อเอง
+  const toy = () => { const c = x => mat(x, { m: 0.2, r: 0.42 }); return { G: c('#0c8f3a'), R: c('#c21a20'), Y: c('#f2b81a'), K: c('#1a202b'), W: c('#c4cac6'), O: mat('#ff4a10', { glow: 0.35 }), E: mat('#ffe27a', { glow: 2.6 }), F: mat('#ff9a2a', { glow: 1.8 }), S: STEEL(), D: DARK() }; };
+  // หัวแดงปากแฉก หงอนหักมุมพาดไปด้านหลัง
+  const redHead = (p, { R, K, Y, E, F, D }) => {
+    slab(p, R, 1.5, 1.7, 1.5, 0, 0.1, 0); slab(p, R, 1.35, 0.62, 2.6, 0, 0.62, 1.6); const jaw = grp(p, 0, -0.35, 0.5); jaw.userData.dyn = true; slab(jaw, R, 1.25, 0.5, 2.5, 0, -0.1, 1.1); box(jaw, K, 0.9, 0.1, 2.0, 0, 0.18, 1.1); box(p, F, 0.8, 0.5, 0.3, 0, 0.1, 0.85);
+    both(s => { for (let i = 0; i < 3; i++) box(p, Y, 0.16, 0.26, 0.2, s * 0.5, 0.25, 1.3 + i * 0.6); box(p, K, 0.1, 0.5, 0.8, s * 0.72, 0.75, 0.7); box(p, E, 0.12, 0.24, 0.5, s * 0.77, 0.78, 0.75); });
+    link(p, R, [V(0, 1.05, 0.9), V(0, 1.15, -0.9)], 1.15, 0.42); const q = along(p, V(0, 1.1, -0.8), V(0, 1.5, -0.95)); fork(q, R, 1.15, 2.7, 0.42, 1, 0, 1.2, 0); return jaw;
+  };
+  function makorn() {
+    const g = new T.Group(), c = toy(), { G, R, Y, K, W, O, D, S } = c;
+    both(s => { const q = limb(g, 6.2), l = s < 0; ball(q, D, 0.62, s * 0.8, 6.2, -0.8); link(q, l ? R : G, [V(s * 0.8, 6.2, -0.8), V(s * 1.8, 6.0, -1.1), V(s * 2.1, 5.0, -1.4)], 0.95, 0.9);
+      fork(q, l ? Y : R, 1.25, 2.1, 0.75, 3, s * 2.1, 4.5, -1.4); fork(q, l ? G : Y, 1.3, 2.1, 0.7, 3, s * 2.1, 3.1, -1.35); fork(q, l ? K : R, 1.2, 2.0, 0.75, 3, s * 2.1, 1.75, -1.4); slab(q, l ? R : G, 0.9, 1.8, 0.5, s * 2.1, 1.0, -1.75); ball(q, S, 0.45, s * 2.1, 0.95, -1.2);
+      link(q, l ? R : Y, [V(s * 2.1, 0.55, -1.5), V(s * 2.1, 0.75, 0.1), V(s * 2.1, 0.3, 1.5)], 1.25, 0.42); link(q, l ? Y : K, [V(s * 2.1, 1.0, -0.9), V(s * 2.1, 1.05, 0.2)], 0.8, 0.36); both(k => box(q, l ? R : Y, 0.42, 0.34, 1.0, s * 2.1 + k * 0.38, 0.22, 2.0)); });
+    const b = grp(g, 0, 6.2, -0.8), t = along(b, V(0, -0.3, -0.3), V(0, 3, 2.7)); // ลำตัวโน้มไปข้างหน้า
+    fork(t, W, 1.75, 2.2, 1.0, 2, 0, 0.5, 0); slab(t, R, 2.1, 2.9, 0.7, 0, 2.3, -0.55); slab(t, D, 1.5, 2.6, 0.7, 0, 2.3, 0); fork(t, W, 1.75, 2.2, 0.9, 3, 0, 3.4, 0.1); link(t, Y, [V(0, 0.4, 0.66), V(0, 3.0, 0.7)], 0.55, 0.4); both(s => slab(t, Y, 0.34, 1.6, 0.9, s * 1.05, 2.9, -0.1));
+    link(t, W, [V(0, 4.0, -0.1), V(0, 5.7, 0.05)], 0.85, 0.7); ball(t, D, 0.6, 0, 5.6, 0);
+    const hd = grp(b, 0, 4.5, 3.7), jaw = redHead(hd, c);
+    const arms = []; both(s => { const a = grp(b, s * 0.95, 2.5, 2.1), l = s < 0; arms.push(a); ball(a, D, 0.55, 0, 0, 0); link(a, l ? G : R, [V(0, 0, 0), V(s * 1.5, 0.25, 0), V(s * 2.2, -0.7, 0.15)], 0.9, 0.8);
+      const f = along(a, V(s * 2.2, -0.7, 0.2), V(0, -1, 0.5)); fork(f, l ? K : G, 1.1, 2.1, 0.6, 3, 0, 0.7, 0); fork(f, l ? K : W, 0.95, 2.1, 0.5, 3, 0, 2.1, 0.1); // มือก้ามสี่เหลี่ยม แผ่นหักมุมสองแผ่นประกบกัน
+      link(f, l ? Y : G, [V(0, 2.9, 0.35), V(0, 3.9, 1.25), V(0, 4.9, 0.3)], 0.95, 0.34); link(f, l ? W : G, [V(0, 2.9, -0.35), V(0, 3.9, -1.0), V(0, 4.9, -0.1)], 0.95, 0.34); });
+    const tail = grp(b, 0, -0.2, -0.5); tail.userData.dyn = true; const t1 = along(tail, V(0, 0, 0), V(0, -0.42, -1)); fork(t1, O, 1.0, 6.2, 0.55, 2, 0, 2.9, 0); for (let i = 0; i < 7; i++) cyl(t1, D, 0.13, 0.13, 0.6, 0, 1.4 + i * 0.55, 0, Math.PI / 2, 0, 0, 8);
+    const tip = grp(t1, 0, 5.9, 0); tip.userData.dyn = true; slab(tip, K, 0.5, 1.4, 0.7, 0, 0.4, 0); fork(tip, K, 1.2, 2.0, 0.5, 1, 0, 1.6, 0);
+    Object.assign(g.userData, { body: b, arms });
+    return done(g, t => { b.position.y = 6.2 + Math.sin(t * 1.5) * 0.08; hd.rotation.y = Math.sin(t * 0.6) * 0.3; jaw.rotation.x = 0.16 + Math.sin(t * 1.3) * 0.1; tail.rotation.y = Math.sin(t * 1.1) * 0.3; tip.rotation.z = Math.sin(t * 1.1 - 0.9) * 0.35; });
+  }
+  function makornIron() { // ร่างหุ่นเหล็ก: ยืนตรง เกราะเหล็กหนา หัวมังกรแดงย้ายมาอยู่กลางอก หางพับขึ้นหลัง
+    const g = new T.Group(), c = toy(), { G, R, Y, K, O, E, S, D } = c, M = mat('#8b949c', { m: 0.8, r: 0.34 }), N = mat('#4b545d', { m: 0.8, r: 0.4 });
+    brickLegs(g, { G: N, R: M, Y: M, K: N, S, D }); both((s, i = s < 0 ? 0 : 1) => { const q = g.userData.legs[i].children[0]; slab(q, s < 0 ? Y : G, 1.5, 0.8, 0.5, s * 1.6, 2.9, 0.75); plate(q, M, 1.9, 1.5, 1.7, 0.75, 0.75, s * 1.62, 1.1, 0.05); });
+    const b = grp(g, 0, 5.7, 0); slab(b, N, 2.2, 1.3, 1.5, 0, 0.3, 0); slab(b, Y, 0.8, 0.9, 0.3, 0, 0.3, 0.8); plate(b, M, 2.6, 3.0, 1.9, 1.5, 1.15, 0, 2.3, 0); plate(b, N, 2.2, 2.2, 0.8, 1.3, 1.1, 0, 2.5, -1.1);
+    both(s => { slab(b, N, 1.0, 1.2, 0.3, s * 1.35, 3.2, 1.05, 0, s * 0.2); box(b, E, 0.5, 0.14, 0.1, s * 1.35, 3.35, 1.24, 0, s * 0.2); });
+    const face = grp(b, 0, 2.1, 0.9); face.scale.setScalar(0.72); const jaw = redHead(face, c);
+    const hd = grp(b, 0, 4.1, 0); cyl(hd, D, 0.45, 0.55, 0.5, 0, 0, 0, 0, 0, 0, 10); plate(hd, M, 1.5, 1.4, 1.5, 0.8, 0.85, 0, 0.9, 0); slab(hd, K, 1.2, 0.4, 0.2, 0, 1.0, 0.72, 0, 0, 0, 0.05); box(hd, E, 0.9, 0.14, 0.1, 0, 1.0, 0.84); both(s => link(hd, s < 0 ? R : G, [V(s * 0.75, 0.9, 0), V(s * 1.05, 1.7, -0.3), V(s * 0.9, 2.6, -0.8)], 0.3, 0.5));
+    const arms = []; both(s => { const a = grp(b, s * 2.15, 3.3, 0), l = s < 0, A = l ? Y : G; arms.push(a); ball(a, D, 0.65, 0, 0, 0); plate(a, M, 1.9, 1.5, 1.9, 0.7, 0.8, s * 0.5, 0.35, 0); slab(a, A, 1.3, 0.34, 1.95, s * 0.55, -0.35, 0); cyl(a, N, 0.45, 0.45, 1.5, s * 0.65, -1.1, 0, 0, 0, 0, 12); ball(a, D, 0.5, s * 0.65, -1.85, 0);
+      plate(a, M, 1.3, 1.9, 1.4, 1.25, 1.2, s * 0.65, -2.8, 0.15, -0.15); slab(a, A, 1.5, 0.5, 1.6, s * 0.65, -2.5, 0.12, -0.15); slab(a, N, 1.35, 1.1, 1.35, s * 0.65, -4.1, 0.35); for (let i = 0; i < 4; i++) slab(a, M, 0.3, 0.75, 0.4, s * 0.65 + (i - 1.5) * 0.33, -4.5, 0.95, 0, 0, 0, 0.05); });
+    const tl = along(b, V(-0.3, 1.2, -1.6), V(0.32, 1, -0.25)); fork(tl, O, 0.8, 5.4, 0.45, 1, 0, 1.9, 0); slab(tl, K, 1.2, 1.5, 0.7, 0, -0.5, 0);
+    Object.assign(g.userData, { body: b, arms });
+    return done(g, t => { b.position.y = 5.7 + Math.sin(t * 1.2) * 0.05; hd.rotation.y = Math.sin(t * 0.5) * 0.35; jaw.rotation.x = 0.14 + Math.sin(t * 1.3) * 0.08; });
+  }
+  function makornIce() { // ร่างมังกรน้ำแข็ง: สี่ขา คอยาว ปีกเป็นแท่งผลึก
+    const g = new T.Group(), I = mat('#8fcdf0', { m: 0.35, r: 0.14, glow: 0.08 }), J = mat('#3f8fc4', { m: 0.35, r: 0.2, glow: 0.08 }), W = mat('#e6f7ff', { m: 0.1, r: 0.18, glow: 0.12 }), P = mat('#6fe0ff', { glow: 1.5 }), E = mat('#eafcff', { glow: 2.6 });
+    const ice = (p, m, r, h, at, d) => { const q = along(p, at, d), o = put(q, new T.ConeGeometry(r, h, 5), m, 0, h / 2, 0); o.material = m; return q; };
+    const paw = (q, x, y, z, f) => { ball(q, J, 0.75, x, y, z, 1, 1.25, 1, 8); beam(q, I, V(x, y, z), V(x * 1.15, y * 0.5, z + f), 0.6, 0.42, 6); beam(q, I, V(x * 1.15, y * 0.5, z + f), V(x * 1.15, 0.5, z), 0.45, 0.36, 6); slab(q, J, 1.1, 0.55, 1.4, x * 1.15, 0.32, z + 0.4); [-1, 0, 1].forEach(k => ice(q, W, 0.15, 0.7, V(x * 1.15 + k * 0.34, 0.25, z + 1.0), V(0, -0.12, 1))); };
+    both(s => paw(limb(g, 4.8), s * 1.5, 4.6, -3.0, -0.8));
+    const b = grp(g, 0, 5.4, 0); ball(b, I, 2.0, 0, 0.2, 1.4, 0.95, 0.95, 1.25, 9); ball(b, J, 1.75, 0, 0, -1.2, 0.95, 0.9, 1.4, 9); ball(b, I, 1.6, 0, -0.1, -3.1, 1, 0.9, 1, 9); for (let i = 0; i < 5; i++) slab(b, W, 1.7 - Math.abs(i - 1) * 0.15, 0.3, 0.85, 0, -1.45 + Math.abs(i - 1) * 0.1, 2.2 - i * 0.95);
+    const arms = []; both(s => { const a = grp(b, s * 1.5, -0.6, 1.9); arms.push(a); paw(grp(a, -s * 1.5, -4.8, -1.9), s * 1.5, 4.8, 1.9, 0.5); a.userData.k = 0.9; });
+    const nk = grp(b, 0, 0.8, 2.6); taper(nk, I, [V(0, -0.4, -0.8), V(0, 1.4, 1.1), V(0, 3.2, 1.3), V(0, 4.6, 2.0)], 1.25, 0.7, 14, 7); for (let i = 0; i < 4; i++) both(s => ice(nk, i % 2 ? W : J, 0.24, 1.1 - i * 0.12, V(s * 0.75, 0.7 + i * 1.05, 0.5 + i * 0.22), V(s, 0.35, -0.5)));
+    const hd = grp(nk, 0, 4.7, 2.2); slab(hd, I, 1.5, 1.3, 1.5, 0, 0.2, 0); plate(hd, I, 1.15, 0.6, 2.0, 0.8, 0.9, 0, 0.3, 1.5); const jaw = grp(hd, 0, -0.35, 0.4); jaw.userData.dyn = true; slab(jaw, J, 0.95, 0.35, 1.9, 0, -0.1, 0.9); box(hd, P, 0.7, 0.3, 0.3, 0, -0.1, 0.7);
+    both(s => { box(hd, E, 0.12, 0.24, 0.5, s * 0.74, 0.45, 0.45); [[1.0, 0.24, V(s * 0.8, 1, -0.9), 2.6], [0.3, 0.2, V(s, 0.35, -0.7), 1.7], [-0.2, 0.16, V(s, -0.1, -0.6), 1.2]].forEach(([y, r, d, h]) => ice(hd, W, r, h, V(s * 0.55, y * 0.6 + 0.2, -0.4), d)); ice(hd, W, 0.1, 0.5, V(s * 0.4, 0.05, 2.3), V(0, -1, 0)); });
+    const wings = []; both(s => { const w = grp(b, s * 1.1, 1.5, 0.6); w.userData.dyn = true; wings.push([w, s]); ball(w, J, 0.6, 0, 0, 0, 1, 1, 1, 8); beam(w, J, V(0, 0, 0), V(s * 2.6, 2.6, -0.5), 0.42, 0.28, 6); beam(w, J, V(s * 2.6, 2.6, -0.5), V(s * 5.6, 2.9, -1.4), 0.3, 0.14, 6);
+      for (let i = 0; i < 6; i++) ice(w, [I, W, P][i % 3], 0.42 - i * 0.02, 4.6 - Math.abs(i - 2) * 0.45, V(s * (1.0 + i * 0.85), 1.2 + Math.min(1.5, i * 0.6), -0.3 - i * 0.18), V(s * (0.12 + i * 0.15), -0.75 + i * 0.1, -0.75)); });
+    const tail = grp(b, 0, 0, -4.2); tail.userData.dyn = true; taper(tail, J, [V(0, 0, 0.6), V(0, -0.8, -1.6), V(0, -1.9, -3.4), V(0, -2.0, -5.4)], 1.15, 0.3, 14, 7); const end = grp(tail, 0, -2.0, -5.3); end.userData.dyn = true; [[0, 0, -1], [0.7, 0.2, -1], [-0.7, 0.2, -1], [0, 0.8, -1]].forEach(d => ice(end, W, 0.3, 1.9, V(0, 0, 0), V(...d)));
+    Object.assign(g.userData, { body: b, arms });
+    return done(g, t => { b.position.y = 5.4 + Math.sin(t * 1.3) * 0.1; nk.rotation.y = Math.sin(t * 0.6) * 0.22; jaw.rotation.x = 0.18 + Math.sin(t * 1.5) * 0.1; wings.forEach(([w, s]) => { w.rotation.z = s * (0.12 + Math.sin(t * 1.9) * 0.2); w.rotation.y = s * 0.15; }); tail.rotation.y = Math.sin(t * 1.0) * 0.28; end.rotation.y = Math.sin(t - 0.8) * 0.4; });
+  }
+
   function atsani() { // อัสนี: หุ่นตัวต่อ 3 มือ แขนยาวถือดาบส้ม สีและชิ้นส่วนมาจากโมเดลที่เจ้าของเกมต่อเอง
     const g = new T.Group(), c = (x, o = {}) => mat(x, { m: 0.2, r: 0.42, ...o }), G = c('#0c8f3a'), R = c('#c21a20'), Y = c('#f2b81a'), K = c('#1a202b'), W = c('#c4cac6'), O = mat('#ff4a10', { glow: 0.6 }), P = mat('#5ee6ff', { glow: 1.8 }), E = mat('#ffe27a', { glow: 2.6 }), S = STEEL(), D = DARK(), C0 = { G, R, Y, K, W, S, D };
     brickLegs(g, C0);
@@ -574,6 +629,8 @@ normal=normalize(abs(dt)*normal-sign(dt)*(dFdx(gH)*r1+dFdy(gH)*r2));}`;
     { id: 'si-kon', side: 'robot', name: 'สี่กร', from: 'หุ่นตัวต่อ 4 แขน', h: 88, stat: [8, 6, 5], sky: '#1c2630', glow: '#58dcff', move: 'ปืนใหญ่พลาสม่า', text: 'แขนหนึ่งยิงปืนใหญ่พลาสม่า อีกแขนฟันด้วยดาบไฟ และมีก้ามคู่ล่างไว้คีบศัตรู', build: sikon },
     { id: 'weha', side: 'robot', name: 'เวหา', from: 'หุ่นตัวต่อมีปีก', h: 86, stat: [7, 8, 4], sky: '#241f36', glow: '#c184ff', move: 'คลื่นพลังงาน', text: 'กางปีกบินขึ้นฟ้า ล่องหน ปล่อยคลื่นพลังงาน และใช้ก้ามตีได้ทั้งบนพื้นและกลางอากาศ', build: weha },
     { id: 'atsani', side: 'robot', name: 'อัสนี', from: 'หุ่นตัวต่อ 3 มือ', h: 87, stat: [8, 7, 4], sky: '#16283a', glow: '#6fe9ff', move: 'คลื่นไฟฟ้า', text: 'สองมือปล่อยคลื่นไฟฟ้า มือที่สามเป็นดาบไว้ฟัน และกระโดดข้ามศัตรูได้', build: atsani },
+    { id: 'makorn', side: 'robot', name: 'มกร', from: 'สัตว์ยักษ์ 3 ร่าง', h: 90, stat: [9, 5, 7], sky: '#2e2016', glow: '#ffa53a', move: 'ลำแสงพิฆาต', text: 'พ่นลำแสงจากปาก โดนครั้งเดียวล้ม แปลงร่างเป็นหุ่นเหล็กหรือมังกรน้ำแข็งที่แช่แข็งสัตว์ประหลาดได้', build: makorn },
+    { id: 'makorn-iron', side: 'form', name: 'มกร', glow: '#ffa53a', build: makornIron }, { id: 'makorn-ice', side: 'form', name: 'มกร', glow: '#8fe4ff', build: makornIce },
     { id: 'hin-ngok', side: 'monster', name: 'หินงอก', from: 'อสูรถ้ำหลังผลึก', h: 72, stat: [8, 3, 10], sky: '#2c241b', glow: '#f0a03c', move: 'ผลึกแทงดิน', text: 'หลับอยู่ใต้ภูเขามานับพันปี ผลึกบนหลังแตกคมและงอกใหม่ได้ทุกครั้งที่ถูกทุบ', build: hinngok },
     { id: 'kab-phrai', side: 'monster', name: 'กาบพราย', from: 'ซากไม้ผีสิง', h: 84, stat: [6, 4, 6], sky: '#1c261c', glow: '#b4ee62', move: 'สปอร์กลืนเมือง', text: 'ซากต้นไม้ที่เชื้อราเข้าครอง ปล่อยสปอร์จากซี่โครงกลวง และฉีกเหล็กด้วยเล็บราก', build: kabphrai },
     { id: 'mot-mek', side: 'monster', name: 'มอดเมฆ', from: 'ผีเสื้อกลางคืนปีกขาด', h: 88, stat: [6, 10, 3], sky: '#271e30', glow: '#ff5c9c', move: 'พายุเถ้าปีก', text: 'ซ่อนตัวในเมฆฝนแล้วโฉบลงมา เร็วที่สุดในบรรดาทั้งหมด เถ้าจากปีกทำให้หุ่นมองไม่เห็น', build: motmek },
